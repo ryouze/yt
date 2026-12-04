@@ -82,7 +82,11 @@ def draw_browse_page() -> None:
     # Fetch data from YouTube, with caching to avoid repeated calls
     subscription_statuses: list[SubscriptionStatus] = _fetch_subscription_statuses(subscriptions)
 
-    for subscription_status in subscription_statuses:
+    for channel_idx, subscription_status in enumerate(subscription_statuses):
+        # Separate each channel via a horizontal divider
+        if channel_idx > 0:
+            st.divider()
+
         # Highlight channels that uploaded recently
         channel_title: str = subscription_status.name
 
