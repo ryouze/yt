@@ -5,7 +5,7 @@ import streamlit as st
 
 from yt.config import settings
 from yt.database import Database
-from yt.structures import Subscription, SubscriptionInput, SubscriptionStatus
+from yt.structures import Subscription, SubscriptionInput, SubscriptionStatus, Video
 from yt.youtube import fetch_subscription_status
 
 
@@ -96,16 +96,17 @@ def draw_browse_page() -> None:
         st.subheader(channel_title, anchor=False)
 
         # Keep every video in a single horizontally scrollable row
-        # This is better than `st.container` because each video gets an equal-width column
-        # TODO(ryouze): Use a `st.container(horizontal=True)` here if possible
-        cols = st.columns(
+        grid = st.grid(
+            # Greedily expand to full screen width on desktop
+            columns=len(subscription_status.videos),
+            min_column_width=240,
             gap="xsmall",
-            spec=len(subscription_status.videos),
+            wrap=False,
         )
 
-        for col, video in zip(cols, subscription_status.videos, strict=True):
+        for video in subscription_status.videos:
             # We need small spacing between each element
-            with col, st.container(gap="xxsmall"):
+            with grid.cell(), st.container(gap="xxsmall"):
                 # The images are clickable, just like on the real YouTube homepage
                 st.image(
                     width="stretch",
