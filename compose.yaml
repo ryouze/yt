@@ -16,8 +16,8 @@ services:
     container_name: "yt"
     user: "1000:1000"
     environment:
-      # This is optional and defaults to 900
-      REFRESH_INTERVAL_SECONDS: "900"
+      # This is optional and defaults to 60 minutes
+      REFRESH_INTERVAL_MINUTES: "60"
       # This is optional and defaults to 3
       RECENT_UPLOAD_DAYS: "3"
     ports:

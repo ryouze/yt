@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     Attributes:
         recent_upload_days (int): Highlight channels with uploads younger than this number of days (default: 3).
-        refresh_interval_seconds (int): How often to refresh the list of available videos, in seconds (default: 900).
+        refresh_interval_minutes (int): How often to refresh the list of available videos, in minutes (default: 60).
     """
 
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     )
 
     recent_upload_days: PositiveInt = 3
-    refresh_interval_seconds: PositiveInt = 900
+    refresh_interval_minutes: PositiveInt = 60
 
 
 settings = Settings()

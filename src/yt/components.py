@@ -1,4 +1,5 @@
 from concurrent.futures import Future, ThreadPoolExecutor
+from datetime import timedelta
 
 import streamlit as st
 
@@ -20,8 +21,8 @@ def _get_database() -> Database:
     max_entries=1,
     # Do not display a spinner; we will rely on the progress bar instead
     show_spinner=False,
-    # Auto-refresh every N seconds
-    ttl=settings.refresh_interval_seconds,
+    # Auto-refresh every N minutes
+    ttl=timedelta(minutes=settings.refresh_interval_minutes),
 )
 def _fetch_subscription_statuses(subscriptions: list[Subscription]) -> list[SubscriptionStatus]:
     """Fetch the YouTube subscription statuses from the internet: current channel names and the latest N videos."""
