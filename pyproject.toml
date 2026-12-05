@@ -12,7 +12,7 @@ dependencies = [
     # To update everything:
     #   uv sync --upgrade
     "yt-dlp>=2026.10.26",           # For fetching data from YouTube
-    "loguru>=0.7.3,<0.8",           # For zero-configuration logging
+    "loguru>=0.8.0,<1.0",           # For zero-configuration logging
     "pydantic>=2.14.3,<3",          # For data validation
     "streamlit>=1.67.0,<2",         # For the entire web framework
     "pydantic-settings>=2.16.2,<3", # For global settings
