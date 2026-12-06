@@ -8,14 +8,6 @@ This is part of my [home server stack](https://github.com/ryouze/home-server).
 
 ![Homepage](screenshots/homepage.jpeg)
 
-## Motivation
-
-I try to avoid Google services, but I still watch YouTube occasionally.
-
-To manage my "subscriptions", I originally wrote [`yt-table`](https://github.com/ryouze/yt-table) in C++. It provides a small CLI and generates a plain HTML table. It works well on a single machine, but accessing the same list from a phone, tablet, or another computer is inconvenient.
-
-Since I already run a Docker-based home server, I built this simple self-hosted CRUD application with Streamlit so that I can manage and access my YouTube subscriptions from any device.
-
 ## Features
 
 - Add YouTube channels to a `SQLite` database
@@ -23,6 +15,14 @@ Since I already run a Docker-based home server, I built this simple self-hosted 
 - Generate a short summary of a video using `Ollama` by using YouTube's subtitles
 
 TODO: Generate a summary for all videos in the background
+
+## Motivation
+
+I try to avoid Google services, but I still watch YouTube occasionally.
+
+To manage my "subscriptions", I originally wrote [`yt-table`](https://github.com/ryouze/yt-table) in C++. It provides a small CLI and generates a plain HTML table. It works well on a single machine, but accessing the same list from a phone, tablet, or another computer is inconvenient.
+
+Since I already run a Docker-based home server, I built this simple self-hosted CRUD application with Streamlit so that I can manage and access my YouTube subscriptions from any device.
 
 ## Installation
 
