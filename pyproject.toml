@@ -1,7 +1,7 @@
 [project]
 name = "yt"
 version = "0.1.0"
-description = "YouTube subscription manager built with Streamlit, Ollama, SQLite, and Docker."
+description = "YouTube subscription manager with AI-based video summarization."
 readme = "README.md"
 authors = [{ name = "ryouze", email = "mirai@ryouze.net" }]
 requires-python = ">=3.15"

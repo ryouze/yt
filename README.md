@@ -2,7 +2,7 @@
 
 [![CI: Run automated tests](https://github.com/ryouze/yt/actions/workflows/ci-tests.yml/badge.svg)](https://github.com/ryouze/yt/actions/workflows/ci-tests.yml)
 
-A YouTube subscription manager built with Streamlit, Ollama, SQLite, and Docker.
+A YouTube subscription manager with AI-based video summarization.
 
 This is part of my [home server stack](https://github.com/ryouze/home-server).
 
