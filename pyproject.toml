@@ -1,7 +1,7 @@
 [project]
 name = "yt"
 version = "0.1.0"
-description = "YouTube subscription manager built with Streamlit, SQLite, and Docker."
+description = "YouTube subscription manager built with Streamlit, Ollama, SQLite, and Docker."
 readme = "README.md"
 authors = [{ name = "ryouze", email = "mirai@ryouze.net" }]
 requires-python = ">=3.15"
@@ -13,9 +13,11 @@ dependencies = [
     #   uv sync --upgrade
     "yt-dlp>=2026.10.26",           # For fetching data from YouTube
     "loguru>=0.8.0,<1.0",           # For zero-configuration logging
+    "ollama>=0.6.4,<0.7",           # For AI-generated video summaries
     "pydantic>=2.14.3,<3",          # For data validation
     "streamlit>=1.67.0,<2",         # For the entire web framework
-    "pydantic-settings>=2.16.2,<3", # For global settings
+    "truststore>=0.10.5,<0.11",     # For system certificate stores (trust home-server's CA on macOS)
+    "pydantic-settings>=2.16.2,<3", # For global settings read from environment variables
 ]
 
 [build-system]

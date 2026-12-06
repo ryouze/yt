@@ -16,12 +16,27 @@ services:
     container_name: "yt"
     user: "1000:1000"
     environment:
-      # This is optional and defaults to 60 minutes
+      # Defaults to `60` if missing
       REFRESH_INTERVAL_MINUTES: "60"
-      # This is optional and defaults to 3
+      # Defaults to `3` if missing
       RECENT_UPLOAD_DAYS: "3"
+      # Defaults to `http://ollama:11434` if missing, which is Ollama's default port in Docker
+      OLLAMA_HOST: "http://ollama:11434"
+      # Defaults to `LiquidAI/lfm2.5-1.2b-instruct:q4_k_m` if missing, which is a fast 1B model
+      OLLAMA_MODEL: "LiquidAI/lfm2.5-1.2b-instruct:q4_k_m"
     ports:
       - "8501:8501"
     volumes:
       - "./data:/app/data"
     restart: "unless-stopped"
+
+  # CPU-only example from my home-server:
+  # ollama:
+  #   image: "alpine/ollama:latest"
+  #   container_name: "ollama"
+  #   environment:
+  #     OLLAMA_NO_CLOUD: "1"
+  #     OLLAMA_NOHISTORY: "1"
+  #   volumes:
+  #     - "./ollama/data:/root/.ollama"
+  #   restart: "unless-stopped"

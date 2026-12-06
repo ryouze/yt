@@ -1,6 +1,6 @@
 from typing import ClassVar
 
-from pydantic import PositiveInt
+from pydantic import HttpUrl, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,8 +9,10 @@ class Settings(BaseSettings):
     App-wide settings read from environment variables.
 
     Attributes:
-        recent_upload_days (int): Highlight channels with uploads younger than this number of days (default: 3).
-        refresh_interval_minutes (int): How often to refresh the list of available videos, in minutes (default: 60).
+        recent_upload_days (int): Highlight channels with uploads younger than this number of days (default: `3`).
+        refresh_interval_minutes (int): How often to refresh the list of available videos, in minutes (default: `60`).
+        ollama_host (HttpUrl): Address of the Ollama server (default: `http://ollama:11434`).
+        ollama_model (str): Model used for video summarization (default: `LiquidAI/lfm2.5-1.2b-instruct:q4_k_m`).
     """
 
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
@@ -27,6 +29,9 @@ class Settings(BaseSettings):
 
     recent_upload_days: PositiveInt = 3
     refresh_interval_minutes: PositiveInt = 60
+
+    ollama_host: HttpUrl = HttpUrl("http://ollama:11434")
+    ollama_model: str = "LiquidAI/lfm2.5-1.2b-instruct:q4_k_m"
 
 
 settings = Settings()
