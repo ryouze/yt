@@ -6,13 +6,20 @@ import streamlit as st
 from yt.config import settings
 from yt.database import Database
 from yt.structures import Subscription, SubscriptionInput, SubscriptionStatus, Video
-from yt.youtube import fetch_subscription_status
+from yt.summaries import VideoSummarizer
+from yt.youtube import fetch_subscription_status, fetch_video_transcript
 
 
 @st.cache_resource(show_spinner="Creating SQLite database...")
 def _get_database() -> Database:
     """Return the shared SQLite database instance."""
     return Database()
+
+
+@st.cache_resource(show_spinner="Creating video summarizer...")
+def get_video_summarizer() -> VideoSummarizer:
+    """Return the shared Ollama-based video summarizer instance."""
+    return VideoSummarizer()
 
 
 # TODO(ryouze): We should draw the fetched channel immediately instead of waiting until everything is fetched
@@ -68,6 +75,29 @@ def _fetch_subscription_statuses(subscriptions: list[Subscription]) -> list[Subs
     return subscription_statuses
 
 
+# TODO(ryouze): This needs to be refactored
+@st.cache_data(
+    # Keep only one cached summary in total
+    max_entries=1,
+    # We will use our own spinners inside the function
+    show_spinner=False,
+)
+def _get_video_summary(video: Video) -> str | None:
+    """Fetch the transcript, generate its summary, and cache the result."""
+    with st.spinner("Retrieving transcription...", show_time=True):
+        video_transcript: str | None = fetch_video_transcript(video)
+
+    if video_transcript is None:
+        return None
+
+    # TODO(ryouze): This is a bit slow, choose a smaller model
+    with st.spinner("Generating a summary using AI...", show_time=True):
+        video_summarizer = get_video_summarizer()
+        video_summary: str = video_summarizer.generate_video_summary(video_transcript)
+
+    return video_summary
+
+
 def draw_browse_page() -> None:
     """Show the latest videos from all YouTube subscriptions."""
     # Always run everything on the latest list of subscriptions so that if a user adds a new one, we fetch again
@@ -117,6 +147,31 @@ def draw_browse_page() -> None:
                 st.markdown(f"**{video.video_title}**")
 
                 st.caption(f"Uploaded {video.relative_upload_date}")
+
+                # TODO(ryouze): Generate summaries in the background instead of on-demand for better UX
+                # Then, instead of a popup, we can display a summary all the time
+                summary_popover = st.popover(
+                    label="Summary",
+                    type="tertiary",
+                    help="Generate a summary of this video using AI",
+                    icon=":material/summarize:",
+                    key=f"components.draw_browse_page.popover.summary.{channel_idx}.{video.video_url}",
+                    width="stretch",
+                    # Track whether the popover is open so closed popovers perform no work
+                    # TODO(ryouze): Perhaps we can avoid a re-run with a `@st.fragment` or a a callback?
+                    on_change="rerun",
+                )
+
+                if summary_popover.open:
+                    with summary_popover:
+                        # TODO(ryouze): Perhaps we should cache by URL so we avoid `upload_age_days` making this
+                        # outdated
+                        video_summary: str | None = _get_video_summary(video)
+
+                        if video_summary is None:
+                            st.warning("No transcription is available for this video.", icon=":material/warning:")
+                        else:
+                            st.markdown(video_summary)
 
 
 def draw_modify_page() -> None:

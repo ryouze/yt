@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, date, datetime
 
 from loguru import logger
@@ -16,6 +17,7 @@ def fetch_subscription_status(subscription: Subscription) -> SubscriptionStatus:
     logger.info("Fetching subscription status for {}", subscription.channel_url)
 
     yt_dlp_options: dict[str, object] = {
+        # Hide routine progress messages while keeping warnings and errors visible
         "quiet": True,
         # Process playlist entries as yt-dlp receives them instead of parsing the entire playlist first
         "lazy_playlist": True,
@@ -112,3 +114,109 @@ def fetch_subscription_status(subscription: Subscription) -> SubscriptionStatus:
         videos=videos,
         name=channel_name,
     )
+
+
+def fetch_video_transcript(video: Video) -> str | None:
+    """Retrieve the YouTube video transcription from the internet."""
+    logger.info("Fetching video transcript for {}", video.video_url)
+
+    yt_dlp_options: dict[str, object] = {
+        # Hide routine progress messages while keeping warnings and errors visible
+        "quiet": True,
+        # Process only the video when its URL also contains a playlist reference
+        "noplaylist": True,
+        # Allow selection of uploader-provided captions without writing files when `download=False`
+        "writesubtitles": True,
+        # Also allow automatically generated captions, including their English translations
+        "writeautomaticsub": True,
+        # Prefer `en-orig`, then `en`, then other English codes matched by the `en-.*` regular expression
+        "subtitleslangs": ["en-orig", "en", "en-.*"],
+        # Select JSON captions so we can extract text fragments separately from their timestamps
+        "subtitlesformat": "json3",
+        # Continue when playable video or audio formats are unavailable because we only need captions
+        "ignore_no_formats_error": True,
+        "extractor_args": {
+            "youtube": {
+                # Explicitly accept the default clients to suppress the missing JavaScript runtime warning:
+                # > WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default;
+                # > to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config.
+                # > YouTube extraction without a JS runtime has been deprecated, and some formats may be missing.
+                # > See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+                "player_client": ["default"],
+            },
+        },
+    }
+
+    with YoutubeDL(yt_dlp_options) as youtube_dl:  # pyright: ignore[reportArgumentType]
+        video_data = youtube_dl.extract_info(
+            download=False,
+            url=str(video.video_url),
+        )
+
+        # yt-dlp can return `None` if an extractor returns no result despite its return type annotation
+        if video_data is None:  # pyright: ignore[reportUnnecessaryComparison]
+            msg: str = f"yt-dlp returned no data for {video.video_url}"
+            raise RuntimeError(msg)
+
+        # Reject playlist results because this function expects a single video
+        if "entries" in video_data:
+            msg: str = f"Expected a single YouTube video for {video.video_url}"
+            raise ValueError(msg)
+
+        requested_subtitles: dict[str, dict[str, str]] = video_data.get("requested_subtitles") or {}
+        caption_url: str | None = None
+
+        for language, caption in requested_subtitles.items():
+            # yt-dlp can fall back to another format when JSON captions are unavailable
+            if caption.get("ext") != "json3":
+                continue
+
+            # Stop at the first selected JSON track that has a download URL
+            caption_url = caption.get("url")
+            if caption_url:
+                logger.debug("Selected {} captions for {}", language, video.video_url)
+                break
+
+        if not caption_url:
+            logger.warning("No English JSON captions available for {}", video.video_url)
+            return None
+
+        # Download the selected caption file as bytes through yt-dlp's HTTP client
+        # TODO(ryouze): Should we use `requests` here?
+        with youtube_dl.urlopen(caption_url) as response:
+            caption_bytes: bytes = response.read()
+
+        # Parse the downloaded JSON into Python dictionaries and lists
+        caption_data: dict[str, object] = json.loads(caption_bytes)
+
+    # YouTube stores captions as events containing smaller text fragments
+    caption_events = caption_data.get("events", [])
+    transcript_parts: list[str] = []
+
+    for event in caption_events:
+        # Events without text, such as timing or formatting events, produce an empty fragment list
+        caption_segments = event.get("segs", [])
+        caption_fragments: list[str] = []
+
+        for segment in caption_segments:
+            # Read the text from each fragment without its timing information
+            segment_text: str = segment.get("utf8", "")
+            caption_fragments.append(segment_text)
+
+        # Fragments can split a word, so join them without inserting spaces
+        caption_text: str = "".join(caption_fragments)
+        transcript_parts.append(caption_text)
+
+    # Insert spaces between separate caption events
+    combined_transcript: str = " ".join(transcript_parts)
+
+    # Split on whitespace to remove line breaks, tabs, and repeated spaces
+    transcript_words: list[str] = combined_transcript.split()
+
+    # Reassemble the transcript with exactly one space between words
+    video_transcript: str = " ".join(transcript_words)
+
+    logger.info("Fetched video transcript for {}: {} characters", video.video_url, len(video_transcript))
+
+    # Return `None` if the captions contained no text after whitespace normalization
+    return video_transcript or None
