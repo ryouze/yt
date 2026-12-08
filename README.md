@@ -51,8 +51,8 @@ Since I already run a Docker-based home server, I built this simple self-hosted 
        #   RECENT_UPLOAD_DAYS: "3"
        #   # Defaults to `http://ollama:11434` if missing, which is Ollama's default port in Docker
        #   OLLAMA_HOST: "http://ollama:11434"
-       #   # Defaults to `LiquidAI/lfm2.5-1.2b-instruct:q4_k_m` if missing, which is a fast 1B model
-       #   OLLAMA_MODEL: "LiquidAI/lfm2.5-1.2b-instruct:q4_k_m"
+       #   # Defaults to `LiquidAI/lfm2.5-350m:q4_k_m` if missing, which is a small edge model
+       #   OLLAMA_MODEL: "LiquidAI/lfm2.5-350m:q4_k_m"
        #   # An optional subpath for reverse proxies
        #   # STREAMLIT_SERVER_BASE_URL_PATH: /yt
        ports:
