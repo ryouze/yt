@@ -49,6 +49,8 @@ Since I already run a Docker-based home server, I built this simple self-hosted 
        #   REFRESH_INTERVAL_MINUTES: "60"
        #   # Defaults to `3` if missing
        #   RECENT_UPLOAD_DAYS: "3"
+       #   # Defaults to `false` if missing; set to `true` to use the OS certificate store for Ollama HTTPS
+       #   OLLAMA_USE_SYSTEM_CERTS: "false"
        #   # Defaults to `http://ollama:11434` if missing, which is Ollama's default port in Docker
        #   OLLAMA_HOST: "http://ollama:11434"
        #   # Defaults to `LiquidAI/lfm2.5-350m:q4_k_m` if missing, which is a small edge model
@@ -75,5 +77,5 @@ Since I already run a Docker-based home server, I built this simple self-hosted 
    ```
 2. Start the application (use an external Ollama instance):
    ```sh
-   OLLAMA_HOST=https://debian.local/ollama streamlit run src/yt/streamlit_app.py
+   OLLAMA_USE_SYSTEM_CERTS=true OLLAMA_HOST=https://debian.local/ollama streamlit run src/yt/streamlit_app.py
    ```

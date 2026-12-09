@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     Attributes:
         recent_upload_days (int): Highlight channels with uploads younger than this number of days (default: `3`).
         refresh_interval_minutes (int): How often to refresh the list of available videos, in minutes (default: `60`).
+        ollama_use_system_certs (bool): Use the OS certificate store for Ollama HTTPS (default: `False`).
         ollama_host (HttpUrl): Address of the Ollama server (default: `http://ollama:11434`).
         ollama_model (str): Model used for video summarization (default: `LiquidAI/lfm2.5-350m:q4_k_m`).
     """
@@ -30,6 +31,7 @@ class Settings(BaseSettings):
     recent_upload_days: PositiveInt = 3
     refresh_interval_minutes: PositiveInt = 60
 
+    ollama_use_system_certs: bool = False
     ollama_host: HttpUrl = HttpUrl("http://ollama:11434")
     ollama_model: str = "LiquidAI/lfm2.5-350m:q4_k_m"
 

@@ -15,9 +15,13 @@ class VideoSummarizer:
         """Create an Ollama client that connects to an external Ollama container."""
         self._ollama_client = Client(
             host=str(settings.ollama_host),
-            # Ollama's client uses `httpx`, which uses the `certifi` certificate bundle instead of the macOS Keychain
-            # For plain HTTP, this makes no difference
-            verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
+            # Ollama's client uses `httpx`, whose `verify` parameter accepts:
+            # - `True`: Verify TLS certificates using the default `certifi` CA bundle
+            # - `False`: Disable TLS certificate verification entirely (insecure)
+            # - `ssl.SSLContext`: Verify TLS certificates using a custom SSL context
+            #
+            # Use `truststore` to access the operating system's native certificate store (e.g., macOS Keychain)
+            verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT) if settings.ollama_use_system_certs else True,
         )
 
         self._ollama_system_prompt: str = (
